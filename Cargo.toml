@@ -1,0 +1,13 @@
+[package]
+name = "tan4iki"
+version = "0.1.0"
+edition = "2024"
+
+[profile.dev]
+opt-level = 0
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[dependencies]
+bevy = { version = "0.19.0", features = ["dynamic_linking"] }
