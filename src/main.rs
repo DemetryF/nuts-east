@@ -1,12 +1,13 @@
-use bevy::{
-    ecs::{
-        lifecycle::{ComponentHook, HookContext},
-        world::DeferredWorld,
+use {
+    bevy::{
+        ecs::{
+            lifecycle::{ComponentHook, HookContext},
+            world::DeferredWorld,
+        },
+        prelude::*,
     },
-    prelude::*,
+    std::ops,
 };
-
-use std::ops;
 
 fn main() {
     App::new()
