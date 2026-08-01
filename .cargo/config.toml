@@ -1,11 +1,2 @@
-[unstable]
-codegen-backend = true
-
 [target.x86_64-pc-windows-msvc]
 linker = "rust-lld.exe"
-
-[profile.dev]
-codegen-backend = "llvm"
-
-[profile.dev.package."*"]
-codegen-backend = "llvm"
