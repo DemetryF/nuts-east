@@ -13,7 +13,15 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
         .add_systems(Startup, (init_assets, setup_hooks, setup).chain())
-        .add_systems(Update, (turn_turret_test, turn_turret))
+        .add_systems(
+            Update,
+            (
+                turn_turret_test,
+                turn_turret,
+                fighter_missiles_vis,
+                fighter_missiles_test,
+            ),
+        )
         .run();
 }
 
@@ -38,12 +46,13 @@ fn init_assets(asset_server: Res<AssetServer>, mut commands: Commands) {
 pub struct Tank;
 
 #[derive(Component)]
+#[require(FighterMissiles)]
 pub struct Fighter;
 
 fn setup(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
-        Transform::from_xyz(20., 20., 20.).looking_at(Vec3::ZERO, Dir3::Y),
+        Transform::from_xyz(12., 12., 12.).looking_at(Vec3::ZERO, Dir3::Y),
     ));
 
     commands.spawn((
@@ -110,3 +119,49 @@ fn turn_turret(
     }
 }
 
+#[derive(Component, Deref)]
+pub struct FighterMissiles([bool; 4]);
+
+impl Default for FighterMissiles {
+    fn default() -> Self {
+        Self([true; 4])
+    }
+}
+
+fn fighter_missiles_test(missiles: Query<&mut FighterMissiles, Changed<FighterMissiles>>) {
+    for mut missiles in missiles {
+        missiles.0[1] = false;
+    }
+}
+
+fn fighter_missiles_vis(
+    missiles_state: Query<(Entity, &FighterMissiles), Changed<FighterMissiles>>,
+    children: Query<&Children>,
+    mut missiles: Query<(&Name, &mut Visibility)>,
+) {
+    for (id, fighter_missiles) in missiles_state {
+        for id in children.iter_descendants(id) {
+            let Ok((name, mut visibility)) = missiles.get_mut(id) else {
+                continue;
+            };
+
+            let idx = {
+                match name.as_str() {
+                    "left2" => 0,
+                    "left1" => 1,
+                    "right1" => 2,
+                    "right2" => 3,
+                    _ => continue,
+                }
+            };
+
+            *visibility = {
+                if fighter_missiles[idx] {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                }
+            };
+        }
+    }
+}
