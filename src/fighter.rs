@@ -15,7 +15,7 @@ pub struct Fighter;
 impl Fighter {
     pub fn scene() -> impl Scene {
         bsn! {
-            WorldAssetRoot("models/fighter.glb")
+            WorldAssetRoot({ GltfAssetLabel::Scene(0).from_asset("models/fighter.glb") })
         }
     }
 }

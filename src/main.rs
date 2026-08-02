@@ -27,10 +27,20 @@ fn setup(mut commands: Commands) {
         Transform::from_xyz(5.0, 10.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
 
-    commands.spawn((Tank, Transform::from_xyz(3., 0., 0.)));
-    commands.spawn((Tank, Transform::from_xyz(-3., 0., 0.)));
-    commands.spawn((Fighter, Transform::from_xyz(3., 5., 0.)));
-    commands.spawn((Fighter, Transform::from_xyz(-3., 5., 0.)));
+    commands
+        .spawn_scene(bsn! { @Tank })
+        .insert(Transform::from_xyz(3., 0., 0.));
+    commands
+        .spawn_scene(bsn! { @Tank })
+        .insert(Transform::from_xyz(-3., 0., 0.));
+
+    commands
+        .spawn_scene(bsn! { @Fighter })
+        .insert(Transform::from_xyz(3., 5., 0.));
+
+    commands
+        .spawn_scene(bsn! { @Fighter })
+        .insert(Transform::from_xyz(-3., 5., 0.));
 }
 
 fn turn_turret_test(angles: Query<&mut TurretAngle>, time: Res<Time>) {

@@ -15,7 +15,7 @@ pub struct Tank;
 impl Tank {
     pub fn scene() -> impl Scene {
         bsn! {
-            WorldAssetRoot("models/tank.glb")
+            WorldAssetRoot({ GltfAssetLabel::Scene(0).from_asset("models/tank.glb") })
         }
     }
 }
