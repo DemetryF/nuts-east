@@ -1,4 +1,4 @@
-mod plugins;
+pub mod plugins;
 
 use {crate::plugins::*, bevy::prelude::*};
 
@@ -15,18 +15,13 @@ fn main() {
         .run();
 }
 
-#[derive(SceneComponent, Clone, Default)]
-pub struct Building;
-
-impl Building {
-    pub fn scene() -> impl Scene {
-        bsn! {
-            WorldAssetRoot({ GltfAssetLabel::Scene(0).from_asset("models/building.glb") })
-        }
-    }
-}
-
 fn setup_scene() -> impl SceneList {
+    let transform = |x: f32, y: f32, z: f32, angle: f32| {
+        template_value(
+            Transform::from_xyz(x, y, z).with_rotation(Quat::from_rotation_y(angle.to_radians())),
+        )
+    };
+
     bsn_list![
         (
             Camera3d
@@ -50,30 +45,23 @@ fn setup_scene() -> impl SceneList {
             }
             template_value(Transform::from_xyz(5.0, 10.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y))
         ),
-        (
-            @Tank
-            Transform::from_xyz(3., 0., 0.)
-        ),
-        (
-            @Tank
-            Transform::from_xyz(-3., 0., 0.)
-        ),
-        (
-            @Fighter
-            Transform::from_xyz(3., 5., 0.)
-        ),
-        (
-            @Fighter
-            Transform::from_xyz(-3., 5., 0.)
-        ),
-        (
-            @Building
-            Transform::from_xyz(0., 0., -10.)
-        ),
-        (
-            @Building
-            Transform::from_xyz(25., 0., -10.)
-        )
+
+        (@Building transform(6., 0., -6., 0.)),
+        (@Building transform(26., 0., -6., 0.)),
+        (@Building transform(46., 0., -6., 0.)),
+        (@Building transform(71., 0., -6., 0.)),
+
+        (@Building transform(-7., 0., 5., 90.)),
+        (@Building transform(-7., 0., 25., 90.)),
+        (@Building transform(-7., 0., 45., 90.)),
+        (@Building transform(-7., 0., 65., 90.)),
+
+        (@Building transform(45., 0., 15., -45.)),
+        (@Building transform(59., 0., 29., -45.)),
+        (@Building transform(74., 0., 44., -45.)),
+
+        (@Building transform(25., 0., 15., -45.)),
+        (@Building transform(39., 0., 29., -45.)),
     ]
 }
 

@@ -2,7 +2,7 @@ use bevy::{input::mouse::AccumulatedMouseMotion, prelude::*};
 
 const MOVEMENT_SPEED: f32 = 20.;
 const MOVE_FIELD_SIZE: f32 = 100.;
-const ZOOM_SPEED: f32 = 1.;
+const ZOOM_SPEED: f32 = 20.;
 const ROTATE_SPEED: f32 = 0.005;
 const ROTATE_SMOOTHNESS: f32 = 20.0;
 
