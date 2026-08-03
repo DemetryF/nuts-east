@@ -1,6 +1,7 @@
 use bevy::{input::mouse::AccumulatedMouseMotion, prelude::*};
 
-const MOVEMENT_SPEED: f32 = 5.;
+const MOVEMENT_SPEED: f32 = 20.;
+const MOVE_FIELD_SIZE: f32 = 100.;
 const ZOOM_SPEED: f32 = 1.;
 const ROTATE_SPEED: f32 = 0.005;
 const ROTATE_SMOOTHNESS: f32 = 20.0;
@@ -16,15 +17,21 @@ impl Plugin for CameraMovementPlugin {
 fn walk(
     mut transform: Single<&mut Transform, With<Camera3d>>,
     input: Res<ButtonInput<KeyCode>>,
+    window: Single<&Window>,
     time: Res<Time>,
 ) {
     let forward_dir = (transform.rotation * Vec3::Z).with_y(0.).normalize();
     let side_dir = (transform.rotation * Vec3::X).normalize();
 
+    let mouse_pos = window.cursor_position();
+
     let side = {
-        if input.pressed(KeyCode::KeyA) {
+        let pointer_left = mouse_pos.is_some_and(|pos| pos.x < MOVE_FIELD_SIZE);
+        let pointer_right = mouse_pos.is_some_and(|pos| window.width() - pos.x < MOVE_FIELD_SIZE);
+
+        if input.pressed(KeyCode::KeyA) || pointer_left {
             -1.
-        } else if input.pressed(KeyCode::KeyD) {
+        } else if input.pressed(KeyCode::KeyD) || pointer_right {
             1.
         } else {
             0.
@@ -32,9 +39,12 @@ fn walk(
     };
 
     let forward = {
-        if input.pressed(KeyCode::KeyS) {
+        let pointer_up = mouse_pos.is_some_and(|pos| pos.y < MOVE_FIELD_SIZE);
+        let pointer_down = mouse_pos.is_some_and(|pos| window.height() - pos.y < MOVE_FIELD_SIZE);
+
+        if input.pressed(KeyCode::KeyS) || pointer_down {
             1.
-        } else if input.pressed(KeyCode::KeyW) {
+        } else if input.pressed(KeyCode::KeyW) || pointer_up {
             -1.
         } else {
             0.
