@@ -1,13 +1,15 @@
-mod fighter;
-mod tank;
+mod plugins;
 
-use bevy::prelude::*;
-
-use crate::{fighter::*, tank::*};
+use {crate::plugins::*, bevy::prelude::*};
 
 fn main() {
     App::new()
-        .add_plugins((DefaultPlugins, FighterPlugin, TankPlugin))
+        .add_plugins((
+            DefaultPlugins,
+            FighterPlugin,
+            TankPlugin,
+            CameraMovementPlugin,
+        ))
         .add_systems(Startup, setup_scene.spawn())
         .add_systems(Update, (turn_turret_test, fighter_missiles_test))
         .run();
@@ -18,6 +20,7 @@ fn setup_scene() -> impl SceneList {
         (
             Camera3d
             template_value(Transform::from_xyz(12., 12., 12.).looking_at(Vec3::ZERO, Dir3::Y))
+            LookTarget
         ),
         (
             #Terrain
