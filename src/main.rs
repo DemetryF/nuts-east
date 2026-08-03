@@ -8,9 +8,17 @@ use crate::{fighter::*, tank::*};
 fn main() {
     App::new()
         .add_plugins((DefaultPlugins, FighterPlugin, TankPlugin))
-        .add_systems(Startup, setup)
+        .add_systems(Startup, (setup, setup_scene.spawn()))
         .add_systems(Update, (turn_turret_test, fighter_missiles_test))
         .run();
+}
+
+fn setup_scene() -> impl SceneList {
+    bsn_list![(
+        #Terrain
+        Mesh3d(asset_value(Plane3d::new(Vec3::Y, Vec2::new(500., 500.))))
+        MeshMaterial3d::<StandardMaterial>(asset_value(Color::linear_rgb(0.31, 0.67, 0.17)))
+    )]
 }
 
 fn setup(mut commands: Commands) {
