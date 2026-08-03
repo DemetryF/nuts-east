@@ -25,12 +25,17 @@ fn setup_scene() -> impl SceneList {
         (
             #Terrain
             Mesh3d(asset_value(Plane3d::new(Vec3::Y, Vec2::new(500., 500.))))
-            MeshMaterial3d::<StandardMaterial>(asset_value(Color::linear_rgb(0.31, 0.67, 0.17)))
+            MeshMaterial3d::<StandardMaterial>(asset_value(StandardMaterial {
+                base_color: Color::linear_rgb(0., 0.87, 0.1),
+                perceptual_roughness: 1.,
+                ..Default::default()
+            }))
         ),
         (
             #Light
             DirectionalLight {
-                illuminance: 5000.0,
+                illuminance: 10_000.0,
+                shadow_maps_enabled: true
             }
             template_value(Transform::from_xyz(5.0, 10.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y))
         ),
@@ -59,8 +64,8 @@ fn turn_turret_test(angles: Query<&mut TurretAngle>, time: Res<Time>) {
     }
 }
 
-fn fighter_missiles_test(missiles: Query<&mut FighterMissiles, Changed<FighterMissiles>>) {
+fn fighter_missiles_test(missiles: Query<&mut FighterMissiles>) {
     for mut missiles in missiles {
-        missiles.0[1] = false;
+        missiles.0[0] = false;
     }
 }
