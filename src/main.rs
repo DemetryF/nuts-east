@@ -15,6 +15,17 @@ fn main() {
         .run();
 }
 
+#[derive(SceneComponent, Clone, Default)]
+pub struct Building;
+
+impl Building {
+    pub fn scene() -> impl Scene {
+        bsn! {
+            WorldAssetRoot({ GltfAssetLabel::Scene(0).from_asset("models/building.glb") })
+        }
+    }
+}
+
 fn setup_scene() -> impl SceneList {
     bsn_list![
         (
@@ -54,6 +65,14 @@ fn setup_scene() -> impl SceneList {
         (
             @Fighter
             Transform::from_xyz(-3., 5., 0.)
+        ),
+        (
+            @Building
+            Transform::from_xyz(0., 0., -10.)
+        ),
+        (
+            @Building
+            Transform::from_xyz(25., 0., -10.)
         )
     ]
 }
