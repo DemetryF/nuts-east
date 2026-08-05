@@ -1,6 +1,9 @@
 pub mod plugins;
 
-use {crate::plugins::*, bevy::prelude::*};
+use {
+    crate::plugins::{building::BuildingPlugin, *},
+    bevy::prelude::*,
+};
 
 fn main() {
     App::new()
@@ -9,6 +12,8 @@ fn main() {
             FighterPlugin,
             TankPlugin,
             CameraMovementPlugin,
+            BuildingPlugin,
+            GroundMovementPlugin,
         ))
         .add_systems(Startup, setup_scene.spawn())
         .add_systems(Update, (turn_turret_test, fighter_missiles_test))
@@ -30,7 +35,7 @@ fn setup_scene() -> impl SceneList {
         ),
         (
             #Terrain
-            Mesh3d(asset_value(Plane3d::new(Vec3::Y, Vec2::new(500., 500.))))
+            Mesh3d(asset_value(Plane3d::new(Vec3::Y, Vec2::new(100., 100.))))
             MeshMaterial3d::<StandardMaterial>(asset_value(StandardMaterial {
                 base_color: Color::linear_rgb(0., 0.87, 0.1),
                 perceptual_roughness: 1.,
@@ -58,7 +63,7 @@ fn setup_scene() -> impl SceneList {
 
         (@Building transform(45., 0., 15., -45.)),
         (@Building transform(59., 0., 29., -45.)),
-        (@Building transform(74., 0., 44., -45.)),
+        (@Building transform(73., 0., 43., -45.)),
 
         (@Building transform(25., 0., 15., -45.)),
         (@Building transform(39., 0., 29., -45.)),

@@ -20,7 +20,7 @@ impl Building {
 }
 
 fn update_obstacle(
-    buildings: Query<(Entity, &Building, &GlobalTransform), Changed<GlobalTransform>>,
+    buildings: Query<(Entity, &Building, &GlobalTransform), Without<Obstacle>>,
     mut commands: Commands,
 ) {
     for (id, _, transform) in buildings {
@@ -30,17 +30,18 @@ fn update_obstacle(
         let dy = size.y / 2.;
 
         let local_points = [
-            Vec2::new(dx, dy),
-            Vec2::new(-dx, dy),
             Vec2::new(-dx, -dy),
+            Vec2::new(-dx, dy),
+            Vec2::new(dx, dy),
             Vec2::new(dx, -dy),
         ];
 
         commands.entity(id).insert(Obstacle(
             local_points
                 .into_iter()
-                .map(|v| transform.translation() + transform.rotation() * v.extend(0.))
-                .map(|v| v.xy().to_array())
+                .map(|v| transform.rotation() * v.extend(0.).xzy())
+                .map(|v| transform.translation() + v)
+                .map(|v| v.xz().to_array())
                 .collect(),
         ));
     }
