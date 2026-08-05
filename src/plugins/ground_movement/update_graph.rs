@@ -70,7 +70,8 @@ pub fn update_graph(
 
     for triangles in edges_triangles.values() {
         if let &[a, b] = triangles.as_slice() {
-            graph.add_edge(a, b, ());
+            let dist = graph[a].center() - graph[b].center();
+            graph.add_edge(a, b, dist.length());
         }
     }
 }
