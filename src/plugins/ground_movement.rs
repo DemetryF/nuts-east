@@ -1,5 +1,8 @@
 use {
-    bevy::prelude::*,
+    bevy::{
+        ecs::{lifecycle::HookContext, world::DeferredWorld},
+        prelude::*,
+    },
     i_triangle::float::triangulatable::Triangulatable,
     petgraph::{graph::UnGraph, matrix_graph::NodeIndex},
     std::{collections::HashMap, iter},
@@ -10,17 +13,26 @@ pub struct GroundMovementPlugin;
 
 impl Plugin for GroundMovementPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, update_graph);
+        app.add_observer(update_graph);
     }
 }
 
 #[derive(Component)]
+#[component(immutable)]
+#[component(on_insert = trigger_update_graph)]
 pub struct Obstacle(pub Vec<[f32; 2]>);
+
+#[derive(Event)]
+struct UpdateGraph;
+
+fn trigger_update_graph(mut world: DeferredWorld, _: HookContext) {
+    world.trigger(UpdateGraph);
+}
 
 #[derive(Resource)]
 struct Graph(pub UnGraph<[Vec2; 3], ()>);
 
-fn update_graph(obstacles: Query<&Obstacle>, mut old_graph: ResMut<Graph>) {
+fn update_graph(_: On<UpdateGraph>, obstacles: Query<&Obstacle>, mut old_graph: ResMut<Graph>) {
     let map = vec![[250., 250.], [-250., 250.], [-250., -250.], [250., -250.]];
     let obstacles = obstacles.iter().map(|o| o.0.clone());
 
