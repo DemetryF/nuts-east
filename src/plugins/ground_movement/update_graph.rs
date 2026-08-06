@@ -1,7 +1,7 @@
 use {
     crate::plugins::{
         Obstacle,
-        ground_movement::{Graph, Triangle, UpdateGraph},
+        ground_movement::{Graph, GraphEdge, Triangle, UpdateGraph},
     },
     bevy::prelude::*,
     i_triangle::float::triangulatable::Triangulatable,
@@ -43,7 +43,7 @@ pub fn update_graph(
             unreachable!();
         };
 
-        let edges = [[a, b], [b, c], [c, a]].map(Edge::new);
+        let edges = [[a, b], [b, c], [c, a]].map(IdxEdge::new);
 
         let triangle = idxs.map(|i| triangulation.points[i].into());
 
@@ -68,18 +68,22 @@ pub fn update_graph(
         });
     }
 
-    for triangles in edges_triangles.values() {
+    for (edge, triangles) in edges_triangles {
         if let &[a, b] = triangles.as_slice() {
-            let dist = graph[a].center() - graph[b].center();
-            graph.add_edge(a, b, dist.length());
+            let dist = graph[a].center().distance(graph[b].center());
+            let side = edge.0.map(|i| triangulation.points[i].into());
+
+            let edge = GraphEdge { dist, side };
+
+            graph.add_edge(a, b, edge);
         }
     }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
-struct Edge([usize; 2]);
+struct IdxEdge([usize; 2]);
 
-impl Edge {
+impl IdxEdge {
     pub fn new([a, b]: [usize; 2]) -> Self {
         if a == b {
             panic!("indexes must not be same");

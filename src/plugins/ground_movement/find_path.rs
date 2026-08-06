@@ -1,5 +1,5 @@
 use {
-    super::{FindPath, Graph, Path},
+    super::{BuildPath, Graph, MovingOrder},
     bevy::prelude::*,
     petgraph::graph::NodeIndex,
     std::{
@@ -8,7 +8,7 @@ use {
     },
 };
 
-pub fn find_path(event: On<FindPath>, graph: Res<Graph>, mut commands: Commands) {
+pub fn find_path(event: On<MovingOrder>, graph: Res<Graph>, mut commands: Commands) {
     let min_distance = event.from.distance(event.to);
     // let coef = min_distance / 1000.;
     let cvt = |dist| (dist * 1000.) as u64;
@@ -55,13 +55,13 @@ pub fn find_path(event: On<FindPath>, graph: Res<Graph>, mut commands: Commands)
         visited.insert(current);
 
         for neighbor in graph.0.neighbors(current) {
-            let dist = (graph.0)
+            let edge = (graph.0)
                 .edges_connecting(current, neighbor)
                 .next()
                 .unwrap()
                 .weight();
 
-            let g_score = g_scores[&current] + dist;
+            let g_score = g_scores[&current] + edge.dist;
 
             if g_scores.get(&neighbor).is_none_or(|&score| g_score < score) {
                 g_scores.insert(neighbor, g_score);
@@ -74,14 +74,21 @@ pub fn find_path(event: On<FindPath>, graph: Res<Graph>, mut commands: Commands)
         }
 
         if let Some(mut current) = parent.get(&end_idx).copied() {
-            let mut path = vec![end_idx];
+            let mut channel = vec![end_idx];
 
             while current != start_idx {
-                path.push(current);
+                channel.push(current);
                 current = parent[&current];
             }
 
-            commands.entity(event.event_target()).insert(Path(path));
+            commands
+                .entity(event.event_target())
+                .trigger(|id| BuildPath {
+                    id,
+                    channel,
+                    to: event.to,
+                    from: event.from,
+                });
 
             return;
         }

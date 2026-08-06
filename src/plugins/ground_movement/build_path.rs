@@ -1,0 +1,87 @@
+use {
+    super::{BuildPath, Graph, Side},
+    crate::plugins::ground_movement::Waypoints,
+    bevy::prelude::*,
+    itertools::Itertools,
+    std::iter,
+};
+
+pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Commands) {
+    let mut path = vec![event.from];
+
+    let triangles = event.channel.iter().rev().copied();
+    let portals = iter::once(Portal::point(event.from))
+        .chain(triangles.clone().array_windows::<2>().map(|[src, dst]| {
+            let edge = graph.edges_connecting(src, dst).next().unwrap().weight();
+            let side = Side(edge.side);
+
+            let src = graph[src];
+            let side = src.sides()[src.side_idx(side)].0;
+
+            Portal {
+                left: side[0],
+                right: side[1],
+            }
+        }))
+        .chain(iter::once(Portal::point(event.to)))
+        .collect::<Vec<_>>();
+
+    let mut left = event.from;
+    let mut left_idx = 0;
+    let mut right = event.from;
+    let mut right_idx = 0;
+
+    let mut portal_idx = 0;
+
+    while portal_idx < portals.len() {
+        let portal = portals[portal_idx];
+
+        let apex = path.last().copied().unwrap();
+
+        if cross(apex, right, portal.right) >= 0. {
+            if apex == right || cross(apex, left, portal.right) < 0. {
+                right = portal.right;
+                right_idx = portal_idx;
+            } else {
+                path.push(left);
+                portal_idx = left_idx;
+                right_idx = left_idx;
+                right = left;
+                continue;
+            }
+        }
+
+        if cross(apex, left, portal.left) <= 0. {
+            if apex == left || cross(apex, right, portal.left) > 0. {
+                left = portal.left;
+                left_idx = portal_idx;
+            } else {
+                path.push(right);
+                portal_idx = right_idx;
+                left_idx = right_idx;
+                left = right;
+                continue;
+            }
+        }
+
+        portal_idx += 1;
+    }
+
+    commands.entity(event.id).insert(Waypoints(path));
+}
+
+fn cross(a: Vec2, b: Vec2, c: Vec2) -> f32 {
+    (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+}
+
+#[derive(Clone, Copy)]
+struct Portal {
+    pub left: Vec2,
+    pub right: Vec2,
+}
+
+impl Portal {
+    pub fn point(p: Vec2) -> Self {
+        Self { right: p, left: p }
+    }
+}
