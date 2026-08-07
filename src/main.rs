@@ -16,7 +16,11 @@ fn main() {
             GroundMovementPlugin,
         ))
         .add_systems(Startup, setup_scene.spawn())
-        .add_systems(Update, (turn_turret_test, fighter_missiles_test))
+        .init_resource::<MovingOrdered>()
+        .add_systems(
+            Update,
+            (turn_turret_test, fighter_missiles_test, test_pathfinding),
+        )
         .run();
 }
 
@@ -67,6 +71,14 @@ fn setup_scene() -> impl SceneList {
 
         (@Building transform(25., 0., 15., -45.)),
         (@Building transform(39., 0., 29., -45.)),
+        (
+            @Tank
+            Transform::from_xyz(3., 0., -15.)
+        ),
+        // (
+        //     @Tank
+        //     Transform::from_xyz(35., 0., 40.)
+        // ),
     ]
 }
 
@@ -74,6 +86,28 @@ fn turn_turret_test(angles: Query<&mut TurretAngle>, time: Res<Time>) {
     for mut angle in angles {
         angle.0 += time.delta_secs();
     }
+}
+
+#[derive(Resource, Default)]
+struct MovingOrdered(bool);
+
+fn test_pathfinding(
+    tank: Single<(Entity, &Transform), With<Tank>>,
+    mut huita: ResMut<MovingOrdered>,
+    mut commands: Commands,
+) {
+    if huita.0 {
+        return;
+    }
+
+    huita.0 = true;
+
+    let (id, transform) = tank.into_inner();
+
+    let from = transform.translation.xz();
+    let to = Vec2::new(35., 40.);
+
+    commands.trigger(MovingOrder { id, from, to })
 }
 
 fn fighter_missiles_test(missiles: Query<&mut FighterMissiles>) {

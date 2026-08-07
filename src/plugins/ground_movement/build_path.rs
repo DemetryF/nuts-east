@@ -1,6 +1,5 @@
 use {
-    super::{BuildPath, Graph, Side},
-    crate::plugins::ground_movement::Waypoints,
+    super::{BuildPath, Graph, Side, Waypoints},
     bevy::prelude::*,
     itertools::Itertools,
     std::iter,
@@ -19,8 +18,8 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
             let side = src.sides()[src.side_idx(side)].0;
 
             Portal {
-                left: side[0],
-                right: side[1],
+                left: side[1],
+                right: side[0],
             }
         }))
         .chain(iter::once(Portal::point(event.to)))
@@ -44,7 +43,7 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
                 right_idx = portal_idx;
             } else {
                 path.push(left);
-                portal_idx = left_idx;
+                portal_idx = left_idx + 1;
                 right_idx = left_idx;
                 right = left;
                 continue;
@@ -57,7 +56,7 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
                 left_idx = portal_idx;
             } else {
                 path.push(right);
-                portal_idx = right_idx;
+                portal_idx = right_idx + 1;
                 left_idx = right_idx;
                 left = right;
                 continue;
@@ -65,6 +64,15 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
         }
 
         portal_idx += 1;
+    }
+
+    for &vertices in path.array_windows() {
+        let vertices = vertices.map(|v| v.extend(2.).xzy());
+
+        commands.spawn_scene(bsn! {
+            Mesh3d(asset_value(Segment3d { vertices }))
+            MeshMaterial3d<StandardMaterial>(asset_value(Color::BLACK))
+        });
     }
 
     commands.entity(event.id).insert(Waypoints(path));

@@ -54,19 +54,20 @@ pub fn update_graph(
         }
     }
 
-    for &edge in edges_triangles.keys() {
-        let edge = (edge.0).map(|i| {
-            let vec = Vec2::from_array(triangulation.points[i]);
+    // GRAPH VISUALISING
+    // for &edge in edges_triangles.keys() {
+    //     let edge = (edge.0).map(|i| {
+    //         let vec = Vec2::from_array(triangulation.points[i]);
 
-            Vec3::new(vec.x, 2., vec.y)
-        });
+    //         Vec3::new(vec.x, 2., vec.y)
+    //     });
 
-        commands.spawn_scene(bsn! {
-            Mesh3d(asset_value(Segment3d { vertices: edge }))
-            MeshMaterial3d<StandardMaterial>(asset_value(Color::WHITE))
-            VisualLine
-        });
-    }
+    //     commands.spawn_scene(bsn! {
+    //         Mesh3d(asset_value(Segment3d { vertices: edge }))
+    //         MeshMaterial3d<StandardMaterial>(asset_value(Color::WHITE))
+    //         VisualLine
+    //     });
+    // }
 
     for (edge, triangles) in edges_triangles {
         if let &[a, b] = triangles.as_slice() {

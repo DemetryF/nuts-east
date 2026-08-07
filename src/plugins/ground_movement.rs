@@ -52,7 +52,7 @@ impl Triangle {
 
             let cross = a.x * b.y - a.y * b.x;
 
-            cross <= 0.
+            cross >= 0.
         })
     }
 
@@ -82,9 +82,16 @@ impl PartialEq for Side {
     }
 }
 
+#[derive(Clone, Copy)]
 struct GraphEdge {
     pub dist: f32,
     pub side: [Vec2; 2],
+}
+
+impl GraphEdge {
+    pub fn width(self) -> f32 {
+        self.side[0].distance(self.side[1])
+    }
 }
 
 #[derive(EntityEvent)]

@@ -10,7 +10,6 @@ use {
 
 pub fn find_path(event: On<MovingOrder>, graph: Res<Graph>, mut commands: Commands) {
     let min_distance = event.from.distance(event.to);
-    // let coef = min_distance / 1000.;
     let cvt = |dist| (dist * 1000.) as u64;
 
     let start_idx = graph
@@ -33,7 +32,7 @@ pub fn find_path(event: On<MovingOrder>, graph: Res<Graph>, mut commands: Comman
 
     impl PartialOrd for QueueEl {
         fn partial_cmp(&self, other: &Self) -> Option<cmp::Ordering> {
-            other.1.partial_cmp(&self.1)
+            Some(self.cmp(other))
         }
     }
 
@@ -60,6 +59,10 @@ pub fn find_path(event: On<MovingOrder>, graph: Res<Graph>, mut commands: Comman
                 .next()
                 .unwrap()
                 .weight();
+
+            if edge.width() < 2.5 {
+                continue;
+            }
 
             let g_score = g_scores[&current] + edge.dist;
 
