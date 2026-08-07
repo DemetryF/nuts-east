@@ -35,7 +35,6 @@ fn setup_scene() -> impl SceneList {
         (
             Camera3d
             template_value(Transform::from_xyz(12., 12., 12.).looking_at(Vec3::ZERO, Dir3::Y))
-            LookTarget
         ),
         (
             #Terrain
@@ -75,10 +74,6 @@ fn setup_scene() -> impl SceneList {
             @Tank
             Transform::from_xyz(3., 0., -15.)
         ),
-        // (
-        //     @Tank
-        //     Transform::from_xyz(35., 0., 40.)
-        // ),
     ]
 }
 
@@ -93,19 +88,20 @@ struct MovingOrdered(bool);
 
 fn test_pathfinding(
     tank: Single<(Entity, &Transform), With<Tank>>,
-    mut huita: ResMut<MovingOrdered>,
+    mut ordered: ResMut<MovingOrdered>,
+    time: Res<Time>,
     mut commands: Commands,
 ) {
-    if huita.0 {
+    if time.elapsed_secs() < 2. || ordered.0 {
         return;
     }
 
-    huita.0 = true;
+    ordered.0 = true;
 
     let (id, transform) = tank.into_inner();
 
     let from = transform.translation.xz();
-    let to = Vec2::new(35., 40.);
+    let to = Vec2::new(38., 45.);
 
     commands.trigger(MovingOrder { id, from, to })
 }

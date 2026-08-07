@@ -10,7 +10,8 @@ pub struct CameraMovementPlugin;
 
 impl Plugin for CameraMovementPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (walk, rotate)).add_observer(zoom);
+        app.add_systems(Update, (walk, rotate, init_look_target))
+            .add_observer(zoom);
     }
 }
 
@@ -63,6 +64,16 @@ fn zoom(event: On<Pointer<Scroll>>, mut transform: Single<&mut Transform, With<C
 
 #[derive(Component, Default, Clone)]
 pub struct LookTarget(Quat);
+
+fn init_look_target(
+    cam: Option<Single<(Entity, &Transform), (With<Camera3d>, Without<LookTarget>)>>,
+    mut commands: Commands,
+) {
+    let Some(cam) = cam else { return };
+    let (id, &transform) = cam.into_inner();
+
+    commands.entity(id).insert(LookTarget(transform.rotation));
+}
 
 fn rotate(
     query: Single<(&mut Transform, &mut LookTarget)>,
