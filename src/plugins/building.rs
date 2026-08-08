@@ -1,4 +1,4 @@
-use {crate::plugins::ground_movement::Obstacle, bevy::prelude::*};
+use {crate::plugins::path_finding::Obstacle, bevy::prelude::*};
 
 pub struct BuildingPlugin;
 

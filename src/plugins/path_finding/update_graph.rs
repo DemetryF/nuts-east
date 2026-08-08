@@ -1,7 +1,7 @@
 use {
     crate::plugins::{
         Obstacle,
-        ground_movement::{Graph, GraphEdge, Triangle, UpdateGraph},
+        path_finding::{Graph, GraphEdge, Triangle, UpdateGraph},
     },
     bevy::prelude::*,
     i_triangle::float::triangulatable::Triangulatable,

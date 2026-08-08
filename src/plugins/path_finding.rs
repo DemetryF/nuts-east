@@ -11,9 +11,9 @@ use {
     petgraph::graph::{NodeIndex, UnGraph},
 };
 
-pub struct GroundMovementPlugin;
+pub struct PathFindingPlugin;
 
-impl Plugin for GroundMovementPlugin {
+impl Plugin for PathFindingPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Graph>()
             .add_observer(update_graph)

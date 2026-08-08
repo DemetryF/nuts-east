@@ -13,10 +13,9 @@ fn main() {
             TankPlugin,
             CameraMovementPlugin,
             BuildingPlugin,
-            GroundMovementPlugin,
+            PathFindingPlugin,
         ))
         .add_systems(Startup, setup_scene.spawn())
-        .init_resource::<MovingOrdered>()
         .add_systems(
             Update,
             (turn_turret_test, fighter_missiles_test, test_pathfinding),
@@ -70,6 +69,7 @@ fn setup_scene() -> impl SceneList {
 
         (@Building transform(25., 0., 15., -45.)),
         (@Building transform(39., 0., 29., -45.)),
+
         (
             @Tank
             Transform::from_xyz(3., 0., -15.)
@@ -83,20 +83,17 @@ fn turn_turret_test(angles: Query<&mut TurretAngle>, time: Res<Time>) {
     }
 }
 
-#[derive(Resource, Default)]
-struct MovingOrdered(bool);
-
 fn test_pathfinding(
     tank: Single<(Entity, &Transform), With<Tank>>,
-    mut ordered: ResMut<MovingOrdered>,
     time: Res<Time>,
+    mut ordered: Local<bool>,
     mut commands: Commands,
 ) {
-    if time.elapsed_secs() < 2. || ordered.0 {
+    if time.elapsed_secs() < 2. || *ordered {
         return;
     }
 
-    ordered.0 = true;
+    *ordered = true;
 
     let (id, transform) = tank.into_inner();
 
