@@ -1,5 +1,5 @@
 use {
-    super::{BuildPath, Graph, Side, Waypoints},
+    super::{BuildPath, Graph, Side, Waypoint, Waypoints},
     bevy::prelude::*,
     itertools::{Itertools, chain},
     std::iter,
@@ -81,6 +81,20 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
             MeshMaterial3d<StandardMaterial>(asset_value(Color::BLACK))
         });
     }
+
+    let first = Waypoint::new(path.first().copied().unwrap());
+    let last = Waypoint::new(path.last().copied().unwrap());
+
+    let inter = path
+        .into_iter()
+        .array_windows::<3>()
+        .map(|[prev, curr, next]| {
+            let normal = ((curr - prev) + (curr - next)).normalize();
+
+            Waypoint::with_normal(curr, normal)
+        });
+
+    let path = chain!(iter::once(first), inter, iter::once(last)).collect();
 
     commands.entity(event.id).insert(Waypoints(path));
 }

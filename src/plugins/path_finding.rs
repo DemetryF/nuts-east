@@ -108,8 +108,28 @@ pub struct BuildPath {
     pub id: Entity,
     pub from: Vec2,
     pub to: Vec2,
+    /// triangles in order from start point and to end point
     pub channel: Vec<NodeIndex>,
 }
 
-#[derive(Component)]
-pub struct Waypoints(pub Vec<Vec2>);
+/// Path in order from endpoint to startpoint
+#[derive(Component, Deref, DerefMut)]
+pub struct Waypoints(pub Vec<Waypoint>);
+
+pub struct Waypoint {
+    pub pos: Vec2,
+    pub normal: Option<Vec2>,
+}
+
+impl Waypoint {
+    pub fn new(pos: Vec2) -> Self {
+        Self { pos, normal: None }
+    }
+
+    pub fn with_normal(pos: Vec2, normal: Vec2) -> Self {
+        Self {
+            pos,
+            normal: Some(normal),
+        }
+    }
+}
