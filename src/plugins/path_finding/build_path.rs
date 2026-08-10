@@ -1,29 +1,36 @@
 use {
     super::{BuildPath, Graph, Side, Waypoints},
     bevy::prelude::*,
-    itertools::Itertools,
+    itertools::{Itertools, chain},
     std::iter,
 };
 
 pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Commands) {
-    let mut path = vec![event.from];
+    let mut path = vec![event.to];
 
-    let triangles = event.channel.iter().rev().copied();
-    let portals = iter::once(Portal::point(event.from))
-        .chain(triangles.clone().array_windows::<2>().map(|[src, dst]| {
-            let edge = graph.edges_connecting(src, dst).next().unwrap().weight();
-            let side = Side(edge.side);
+    let portals: Vec<_> = {
+        let triangles = event.channel.iter().copied();
 
-            let src = graph[src];
-            let side = src.sides()[src.side_idx(side)].0;
+        let end = iter::once(Portal::point(event.to));
+        let start = iter::once(Portal::point(event.from));
 
-            Portal {
-                left: side[1],
-                right: side[0],
-            }
-        }))
-        .chain(iter::once(Portal::point(event.to)))
-        .collect::<Vec<_>>();
+        let portals = {
+            triangles.array_windows::<2>().map(|[src, dst]| {
+                let edge = graph.edges_connecting(src, dst).next().unwrap().weight();
+                let side = Side(edge.side);
+
+                let src = graph[src];
+                let side = src.sides()[src.side_idx(side)].0;
+
+                Portal {
+                    left: side[1],
+                    right: side[0],
+                }
+            })
+        };
+
+        chain!(end, portals, start).collect()
+    };
 
     let mut left = event.from;
     let mut left_idx = 0;
