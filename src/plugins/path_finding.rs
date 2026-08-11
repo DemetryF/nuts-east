@@ -116,6 +116,7 @@ pub struct BuildPath {
 #[derive(Component, Deref, DerefMut)]
 pub struct Waypoints(pub Vec<Waypoint>);
 
+#[derive(Clone, Copy)]
 pub struct Waypoint {
     pub pos: Vec2,
     pub normal: Option<Vec2>,

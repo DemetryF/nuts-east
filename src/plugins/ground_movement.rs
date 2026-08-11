@@ -1,0 +1,101 @@
+use {crate::plugins::Waypoints, bevy::prelude::*, std::f32::consts::PI};
+
+pub struct GroundMovementPlugin;
+
+impl Plugin for GroundMovementPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            Update,
+            (reach_waypoint, init_waypoint, go_to_waypoint).chain(),
+        );
+    }
+}
+
+#[derive(Component)]
+struct CurrentWaypoint {
+    pub pos: Vec2,
+    pub radius: f32,
+    pub first: bool,
+}
+
+fn init_waypoint(
+    units: Query<(Entity, &mut Waypoints, &MaxSpeed, &AngularSpeed), Without<CurrentWaypoint>>,
+    mut commands: Commands,
+) {
+    for (id, mut waypoints, &max_speed, &angular_speed) in units {
+        let turn_radius = (max_speed.0 / angular_speed.0).sqrt();
+
+        let prev = waypoints.pop().unwrap();
+
+        let first = prev.normal.is_none();
+
+        let Some(curr) = waypoints.last() else {
+            commands.entity(id).remove::<Waypoints>();
+            continue;
+        };
+
+        let next = waypoints.iter().nth_back(2);
+
+        if let Some(&next) = next {
+            let next = next.pos;
+
+            let point = curr.pos + curr.normal.unwrap() * 3.;
+
+            let angle = (prev.pos - point).angle_to(next - point);
+
+            let radius = turn_radius * (PI / 2. - angle / 2.).tan().abs();
+
+            commands.entity(id).insert(CurrentWaypoint {
+                pos: point,
+                radius,
+                first,
+            });
+        } else {
+            let pos = curr.pos;
+            let radius = 2.;
+
+            commands
+                .entity(id)
+                .insert(CurrentWaypoint { pos, radius, first });
+        }
+    }
+}
+
+fn reach_waypoint(units: Query<(Entity, &CurrentWaypoint, &Transform)>, mut commands: Commands) {
+    for (id, waypoint, transform) in units {
+        if waypoint.pos.distance(transform.translation.xz()) <= waypoint.radius {
+            commands.entity(id).remove::<CurrentWaypoint>();
+            println!("reached waypoint");
+        }
+    }
+}
+
+#[derive(Component, Clone, Copy)]
+pub struct MaxSpeed(pub f32);
+
+/// max turning speed, radians per second
+#[derive(Component, Clone, Copy)]
+pub struct AngularSpeed(pub f32);
+
+fn go_to_waypoint(
+    units: Query<(&CurrentWaypoint, &mut Transform, &MaxSpeed, &AngularSpeed)>,
+    time: Res<Time>,
+) {
+    for (waypoint, mut transform, max_speed, max_ang_speed) in units {
+        let max_turn_angle = max_ang_speed.0 * time.delta_secs();
+        let max_driven_dist = max_speed.0 * time.delta_secs();
+
+        let unit_dir = (transform.rotation * Vec3::Z).xz();
+        let target_dir = (waypoint.pos - transform.translation.xz()).normalize();
+
+        let target_angle = target_dir.angle_to(unit_dir);
+
+        if !waypoint.first || target_angle < PI / 16. {
+            transform.translation += unit_dir.extend(0.).xzy() * max_driven_dist;
+        }
+
+        let angle = target_angle.abs().min(max_turn_angle.abs()) * target_angle.signum();
+
+        transform.rotate_local_y(angle);
+    }
+}

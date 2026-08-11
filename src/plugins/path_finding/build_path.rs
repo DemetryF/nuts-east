@@ -6,10 +6,10 @@ use {
 };
 
 pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Commands) {
-    let mut path = vec![event.to];
+    let mut path = vec![event.from];
 
     let portals: Vec<_> = {
-        let triangles = event.channel.iter().copied();
+        let triangles = event.channel.iter().copied().rev();
 
         let end = iter::once(Portal::point(event.to));
         let start = iter::once(Portal::point(event.from));
@@ -29,7 +29,7 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
             })
         };
 
-        chain!(end, portals, start).collect()
+        chain!(start, portals, end).collect()
     };
 
     let mut left = event.from;
@@ -42,14 +42,16 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
     while portal_idx < portals.len() {
         let portal = portals[portal_idx];
 
-        let apex = path.last().copied().unwrap();
+        let &apex = path.last().unwrap();
 
         if cross(apex, right, portal.right) >= 0. {
             if apex == right || cross(apex, left, portal.right) < 0. {
                 right = portal.right;
                 right_idx = portal_idx;
             } else {
-                path.push(left);
+                if left != apex {
+                    path.push(left);
+                }
                 portal_idx = left_idx + 1;
                 right_idx = left_idx;
                 right = left;
@@ -62,7 +64,9 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
                 left = portal.left;
                 left_idx = portal_idx;
             } else {
-                path.push(right);
+                if right != apex {
+                    path.push(right);
+                }
                 portal_idx = right_idx + 1;
                 left_idx = right_idx;
                 left = right;
@@ -85,16 +89,25 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
     let first = Waypoint::new(path.first().copied().unwrap());
     let last = Waypoint::new(path.last().copied().unwrap());
 
-    let inter = path
-        .into_iter()
-        .array_windows::<3>()
-        .map(|[prev, curr, next]| {
-            let normal = ((curr - prev) + (curr - next)).normalize();
+    println!("path length: {}", path.len());
 
-            Waypoint::with_normal(curr, normal)
-        });
+    let inter =
+        path.into_iter()
+            .rev()
+            .array_windows::<3>()
+            .enumerate()
+            .map(|(i, [prev, curr, next])| {
+                let normal = ((curr - prev) + (curr - next)).normalize();
 
-    let path = chain!(iter::once(first), inter, iter::once(last)).collect();
+                println!("{i} {}", curr);
+                // println!("{i} {}", ((curr - prev) + (curr - next)).normalize());
+
+                Waypoint::with_normal(curr, normal)
+            });
+
+    let path: Vec<_> = chain!(iter::once(last), inter, iter::once(first)).collect();
+
+    println!("path length: {}", path.len());
 
     commands.entity(event.id).insert(Waypoints(path));
 }

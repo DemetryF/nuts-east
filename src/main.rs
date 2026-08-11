@@ -11,15 +11,13 @@ fn main() {
             DefaultPlugins,
             FighterPlugin,
             TankPlugin,
-            CameraMovementPlugin,
             BuildingPlugin,
+            CameraMovementPlugin,
             PathFindingPlugin,
+            GroundMovementPlugin,
         ))
         .add_systems(Startup, setup_scene.spawn())
-        .add_systems(
-            Update,
-            (turn_turret_test, fighter_missiles_test, test_pathfinding),
-        )
+        .add_systems(Update, test_pathfinding)
         .run();
 }
 
@@ -77,12 +75,6 @@ fn setup_scene() -> impl SceneList {
     ]
 }
 
-fn turn_turret_test(angles: Query<&mut TurretAngle>, time: Res<Time>) {
-    for mut angle in angles {
-        angle.0 += time.delta_secs();
-    }
-}
-
 fn test_pathfinding(
     tank: Single<(Entity, &Transform), With<Tank>>,
     time: Res<Time>,
@@ -101,10 +93,4 @@ fn test_pathfinding(
     let to = Vec2::new(38., 45.);
 
     commands.trigger(MovingOrder { id, from, to })
-}
-
-fn fighter_missiles_test(missiles: Query<&mut FighterMissiles>) {
-    for mut missiles in missiles {
-        missiles.0[0] = false;
-    }
 }

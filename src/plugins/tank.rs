@@ -1,4 +1,8 @@
-use bevy::prelude::*;
+use {
+    crate::plugins::{AngularSpeed, MaxSpeed},
+    bevy::prelude::*,
+    std::f32::consts::PI,
+};
 
 pub struct TankPlugin;
 
@@ -9,7 +13,7 @@ impl Plugin for TankPlugin {
 }
 
 #[derive(SceneComponent, Clone, Default)]
-#[require(TurretAngle)]
+#[require(TurretAngle, MaxSpeed(8.), AngularSpeed(PI / 2.))]
 pub struct Tank;
 
 impl Tank {
