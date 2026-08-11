@@ -26,7 +26,6 @@ fn init_waypoint(
         let turn_radius = (max_speed.0 / angular_speed.0).sqrt();
 
         let prev = waypoints.pop().unwrap();
-
         let first = prev.normal.is_none();
 
         let Some(curr) = waypoints.last() else {
@@ -34,12 +33,12 @@ fn init_waypoint(
             continue;
         };
 
-        let next = waypoints.iter().nth_back(2);
+        let next = waypoints.iter().nth_back(1);
 
         if let Some(&next) = next {
             let next = next.pos;
 
-            let point = curr.pos + curr.normal.unwrap() * 3.;
+            let point = curr.pos + curr.normal.unwrap() * 4.;
 
             let angle = (prev.pos - point).angle_to(next - point);
 
@@ -49,6 +48,13 @@ fn init_waypoint(
                 pos: point,
                 radius,
                 first,
+            });
+
+            commands.spawn_scene(bsn! {
+                Mesh3d(asset_value(Segment3d {
+                    vertices: [point.extend(0.).xzy(), point.extend(20.).xzy()],
+                }))
+                MeshMaterial3d<StandardMaterial>(asset_value(Color::BLACK))
             });
         } else {
             let pos = curr.pos;

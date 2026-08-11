@@ -97,10 +97,13 @@ pub fn build_path(event: On<BuildPath>, graph: Res<Graph>, mut commands: Command
             .array_windows::<3>()
             .enumerate()
             .map(|(i, [prev, curr, next])| {
-                let normal = ((curr - prev) + (curr - next)).normalize();
+                let normal = ((curr - prev).normalize() + (curr - next).normalize()).normalize();
 
                 println!("{i} {}", curr);
-                // println!("{i} {}", ((curr - prev) + (curr - next)).normalize());
+                println!(
+                    "{i} {}",
+                    ((curr - prev).normalize() + (curr - next).normalize()).normalize()
+                );
 
                 Waypoint::with_normal(curr, normal)
             });

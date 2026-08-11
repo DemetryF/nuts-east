@@ -13,7 +13,7 @@ impl Plugin for TankPlugin {
 }
 
 #[derive(SceneComponent, Clone, Default)]
-#[require(TurretAngle, MaxSpeed(8.), AngularSpeed(PI / 2.))]
+#[require(TurretAngle, MaxSpeed(8.), AngularSpeed(2. * PI / 3.))]
 pub struct Tank;
 
 impl Tank {
