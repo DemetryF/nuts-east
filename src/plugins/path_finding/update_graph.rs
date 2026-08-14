@@ -1,95 +1,58 @@
-use {
-    crate::plugins::{
-        Obstacle,
-        path_finding::{Graph, GraphEdge, Triangle, UpdateGraph},
-    },
-    bevy::prelude::*,
-    i_triangle::float::triangulatable::Triangulatable,
-    std::{collections::HashMap, iter},
-    tinyvec::ArrayVec,
-};
+use crate::plugins::Obstacle;
+use bevy::prelude::*;
+use i_triangle::float::triangulatable::Triangulatable;
+use itertools::Itertools;
+use petgraph::graph::{NodeIndex, UnGraph};
+use std::iter;
 
-#[derive(Component, Default, Clone)]
-pub struct VisualLine;
+#[derive(Resource)]
+pub struct Graph(pub UnGraph<Vec2, f32>);
 
-pub fn update_graph(
-    _: On<UpdateGraph>,
-    obstacles: Query<&Obstacle>,
-    mut graph: ResMut<Graph>,
-    lines: Query<Entity, With<VisualLine>>,
-    mut commands: Commands,
-) {
-    for line in lines {
-        commands.entity(line).despawn();
-    }
+#[derive(Resource)]
+pub struct Triangles(Vec<[NodeIndex; 3]>);
 
-    graph.clear();
+#[derive(Event)]
+pub struct UpdateGraph;
 
+pub fn build_graph(_on: On<UpdateGraph>, obstacles: Query<&Obstacle>, mut commands: Commands) {
     let map = vec![[-100., -100.], [100., -100.], [100., 100.], [-100., 100.]];
     let obstacles = obstacles.iter().map(|o| o.0.clone());
 
-    let contour = iter::once(map).chain(obstacles);
+    let contour = iter::once(map).chain(obstacles).collect::<Vec<_>>();
 
     let triangulation = contour
-        .collect::<Vec<_>>()
-        .triangulate_as::<i64>()
+        .triangulate_as::<i32>()
         .into_delaunay()
         .to_triangulation::<usize>();
 
-    let mut edges_triangles = HashMap::<_, ArrayVec<[_; 2]>>::new();
+    let mut graph = UnGraph::new_undirected();
+    let mut triangles = vec![];
 
-    for idxs in triangulation.indices.chunks_exact(3) {
-        let Ok(idxs @ [a, b, c]) = <[_; 3]>::try_from(idxs) else {
-            unreachable!();
-        };
+    let (triangle_idxs, _) = triangulation.indices.as_chunks::<3>();
 
-        let edges = [[a, b], [b, c], [c, a]].map(IdxEdge::new);
+    for &idxs in triangle_idxs {
+        let points = idxs.map(|idx| Vec2::from(triangulation.points[idx]));
 
-        let triangle = idxs.map(|i| triangulation.points[i].into());
+        let nodes = points.map(|pos| {
+            let maybe_node = graph.node_indices().find(|&idx| graph[idx] == pos);
 
-        let idx = graph.add_node(Triangle(triangle));
+            maybe_node.unwrap_or_else(|| graph.add_node(pos))
+        });
 
-        for edge in edges {
-            edges_triangles.entry(edge).or_default().push(idx);
+        triangles.push(nodes);
+
+        let sides = nodes
+            .into_iter()
+            .array_combinations::<2>()
+            .collect::<Vec<_>>();
+
+        for [a, b] in sides {
+            let dist = Vec2::distance(graph[a], graph[b]);
+
+            graph.add_edge(a, b, dist);
         }
     }
 
-    // GRAPH VISUALISING
-    // for &edge in edges_triangles.keys() {
-    //     let edge = (edge.0).map(|i| {
-    //         let vec = Vec2::from_array(triangulation.points[i]);
-
-    //         Vec3::new(vec.x, 2., vec.y)
-    //     });
-
-    //     commands.spawn_scene(bsn! {
-    //         Mesh3d(asset_value(Segment3d { vertices: edge }))
-    //         MeshMaterial3d<StandardMaterial>(asset_value(Color::WHITE))
-    //         VisualLine
-    //     });
-    // }
-
-    for (edge, triangles) in edges_triangles {
-        if let &[a, b] = triangles.as_slice() {
-            let dist = graph[a].center().distance(graph[b].center());
-            let side = edge.0.map(|i| triangulation.points[i].into());
-
-            let edge = GraphEdge { dist, side };
-
-            graph.add_edge(a, b, edge);
-        }
-    }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Hash)]
-struct IdxEdge([usize; 2]);
-
-impl IdxEdge {
-    pub fn new([a, b]: [usize; 2]) -> Self {
-        if a == b {
-            panic!("indexes must not be same");
-        }
-
-        Self([a.min(b), a.max(b)])
-    }
+    commands.insert_resource(Graph(graph));
+    commands.insert_resource(Triangles(triangles));
 }
