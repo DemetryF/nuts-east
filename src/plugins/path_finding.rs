@@ -1,10 +1,12 @@
 mod find_path;
 mod update_graph;
 
-use self::update_graph::{Graph, Triangles, UpdateGraph};
-use bevy::{
-    ecs::{lifecycle::HookContext, world::DeferredWorld},
-    prelude::*,
+use {
+    self::update_graph::{Graph, Triangles, UpdateGraph},
+    bevy::{
+        ecs::{lifecycle::HookContext, world::DeferredWorld},
+        prelude::*,
+    },
 };
 
 pub struct PathFindingPlugin;

@@ -1,15 +1,48 @@
-use crate::plugins::Obstacle;
-use bevy::prelude::*;
-use i_triangle::float::triangulatable::Triangulatable;
-use itertools::Itertools;
-use petgraph::graph::{NodeIndex, UnGraph};
-use std::iter;
+use {
+    crate::plugins::Obstacle,
+    bevy::prelude::*,
+    i_triangle::float::triangulatable::Triangulatable,
+    itertools::Itertools,
+    petgraph::graph::{NodeIndex, UnGraph},
+    std::{array, iter},
+};
 
-#[derive(Resource)]
+#[derive(Resource, Deref, DerefMut)]
 pub struct Graph(pub UnGraph<Vec2, f32>);
 
-#[derive(Resource)]
-pub struct Triangles(Vec<[NodeIndex; 3]>);
+#[derive(Resource, Deref, DerefMut)]
+pub struct Triangles(pub Vec<Triangle>);
+
+#[derive(Clone, Copy)]
+pub struct Triangle {
+    pub indices: [NodeIndex; 3],
+    pub points: [Vec2; 3],
+}
+
+impl Triangle {
+    pub fn contains(self, point: Vec2) -> bool {
+        self.sides().iter().all(|&[start, end]| {
+            let a = end - start;
+            let b = point - start;
+
+            let cross = a.x * b.y - a.y * b.x;
+
+            cross >= 0.
+        })
+    }
+
+    pub fn sides(self) -> [[Vec2; 2]; 3] {
+        [
+            [self.points[0], self.points[1]],
+            [self.points[1], self.points[2]],
+            [self.points[2], self.points[0]],
+        ]
+    }
+
+    pub fn points_indices(self) -> [(NodeIndex, Vec2); 3] {
+        array::from_fn(|i| (self.indices[i], self.points[i]))
+    }
+}
 
 #[derive(Event)]
 pub struct UpdateGraph;
@@ -39,7 +72,10 @@ pub fn build_graph(_on: On<UpdateGraph>, obstacles: Query<&Obstacle>, mut comman
             maybe_node.unwrap_or_else(|| graph.add_node(pos))
         });
 
-        triangles.push(nodes);
+        triangles.push(Triangle {
+            points,
+            indices: nodes,
+        });
 
         let sides = nodes
             .into_iter()
