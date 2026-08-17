@@ -1,7 +1,7 @@
 pub mod plugins;
 
 use {
-    crate::plugins::{building::BuildingPlugin, *},
+    crate::plugins::{terrain::TerrainPlugin, *},
     bevy::prelude::*,
 };
 
@@ -11,7 +11,7 @@ fn main() {
             DefaultPlugins,
             FighterPlugin,
             TankPlugin,
-            BuildingPlugin,
+            TerrainPlugin,
             CameraMovementPlugin,
             PathFindingPlugin,
             GroundMovementPlugin,
@@ -35,12 +35,7 @@ fn setup_scene() -> impl SceneList {
         ),
         (
             #Terrain
-            Mesh3d(asset_value(Plane3d::new(Vec3::Y, Vec2::new(100., 100.))))
-            MeshMaterial3d::<StandardMaterial>(asset_value(StandardMaterial {
-                base_color: Color::linear_rgb(0., 0.87, 0.1),
-                perceptual_roughness: 1.,
-                ..Default::default()
-            }))
+            @Plane { @width: 200., @height: 200. }
         ),
         (
             #Light

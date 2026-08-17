@@ -1,5 +1,5 @@
 use {
-    crate::plugins::Obstacle,
+    crate::plugins::{Obstacle, Plane},
     bevy::prelude::*,
     i_triangle::float::triangulatable::Triangulatable,
     itertools::Itertools,
@@ -47,8 +47,26 @@ impl Triangle {
 #[derive(Event)]
 pub struct UpdateGraph;
 
-pub fn build_graph(_on: On<UpdateGraph>, obstacles: Query<&Obstacle>, mut commands: Commands) {
-    let map = vec![[-100., -100.], [100., -100.], [100., 100.], [-100., 100.]];
+pub fn trigger_update_graph(_: On<Insert, Obstacle>, mut commands: Commands) {
+    commands.trigger(UpdateGraph);
+}
+
+pub fn build_graph(
+    _on: On<UpdateGraph>,
+    plane: Single<&Plane>,
+    obstacles: Query<&Obstacle>,
+    mut commands: Commands,
+) {
+    let plane_points = {
+        let size = plane.into_inner().size;
+
+        vec![
+            [-size.x, -size.y],
+            [size.x, -size.y],
+            [size.x, size.y],
+            [-size.x, size.y],
+        ]
+    };
 
     let obstacles = obstacles.iter().map(|o| {
         o.0.clone()
@@ -57,7 +75,9 @@ pub fn build_graph(_on: On<UpdateGraph>, obstacles: Query<&Obstacle>, mut comman
             .collect()
     });
 
-    let contour = iter::once(map).chain(obstacles).collect::<Vec<_>>();
+    let contour = iter::once(plane_points)
+        .chain(obstacles)
+        .collect::<Vec<_>>();
 
     let triangulation = contour
         .triangulate_as::<i32>()

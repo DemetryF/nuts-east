@@ -1,15 +1,15 @@
-pub mod building;
 pub mod camera_movement;
 pub mod fighter;
 pub mod ground_movement;
 pub mod path_finding;
 pub mod tank;
+pub mod terrain;
 
 pub use {
-    building::Building,
     camera_movement::{CameraMovementPlugin, LookTarget},
     fighter::{Fighter, FighterMissiles, FighterPlugin},
     ground_movement::{AngularSpeed, GroundMovementPlugin, MaxSpeed, MovingOrder},
-    path_finding::{Obstacle, Path, PathFindingPlugin},
+    path_finding::{Path, PathFindingPlugin},
     tank::{Tank, TankPlugin, TurretAngle},
+    terrain::{Building, LineOfSight, Obstacle, Plane},
 };
