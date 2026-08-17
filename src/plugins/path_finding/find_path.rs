@@ -38,16 +38,12 @@ pub fn find_path(
     }
 
     while let Some(QueueEl(current, _)) = queue.pop() {
-        if end_triangle.indices.contains(&current) {
-            break;
-        }
-
         visited.insert(current);
 
         for neighbor in graph.neighbors(current) {
             let neighbor_parent = {
                 if let Some(&current_parent) = parent.get(&current)
-                    && los.segment_los([graph[current_parent], graph[neighbor]])
+                    && los.segment([graph[current_parent], graph[neighbor]])
                 {
                     current_parent
                 } else {
@@ -70,9 +66,7 @@ pub fn find_path(
             }
         }
 
-        let maybe_dst = end_triangle.indices.iter().find_map(|idx| parent.get(idx));
-
-        if let Some(&current) = maybe_dst {
+        if los.segment([event.to, graph[current]]) {
             let mut path = vec![Waypoint::new(event.to)];
 
             let mut prev = event.to;
@@ -89,12 +83,14 @@ pub fn find_path(
 
             path.push(Waypoint::with_normal(
                 graph[current],
-                normal(prev, graph[current], event.to),
+                normal(prev, graph[current], event.from),
             ));
 
             path.push(Waypoint::new(event.from));
 
             commands.entity(event.event_target()).insert(Path(path));
+
+            return;
         }
     }
 }

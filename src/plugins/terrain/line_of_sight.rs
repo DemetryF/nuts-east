@@ -9,7 +9,7 @@ pub struct LineOfSight<'w, 's> {
 }
 
 impl LineOfSight<'_, '_> {
-    pub fn segment_los(&self, segment: [Vec2; 2]) -> bool {
+    pub fn segment(&self, segment: [Vec2; 2]) -> bool {
         (self.obstacles.into_iter())
             .flat_map(|obstacle| obstacle.sides())
             .all(|side| !Self::segments_intersect([side, segment]))
