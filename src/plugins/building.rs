@@ -41,7 +41,7 @@ fn update_obstacle(
                 .into_iter()
                 .map(|v| transform.rotation() * v.extend(0.).xzy())
                 .map(|v| transform.translation() + v)
-                .map(|v| v.xz().to_array())
+                .map(|v| v.xz())
                 .collect(),
         ));
     }

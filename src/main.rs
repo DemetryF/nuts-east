@@ -56,7 +56,7 @@ fn setup_scene() -> impl SceneList {
         (@Building transform(46., 0., -6., 0.)),
         (@Building transform(71., 0., -6., 0.)),
 
-        (@Building transform(-7., 0., 5., 90.)),
+        // (@Building transform(-7., 0., 5., 90.)),
         (@Building transform(-7., 0., 25., 90.)),
         (@Building transform(-7., 0., 45., 90.)),
         (@Building transform(-7., 0., 65., 90.)),

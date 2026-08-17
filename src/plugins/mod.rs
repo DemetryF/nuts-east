@@ -9,7 +9,7 @@ pub use {
     building::Building,
     camera_movement::{CameraMovementPlugin, LookTarget},
     fighter::{Fighter, FighterMissiles, FighterPlugin},
-    ground_movement::{AngularSpeed, GroundMovementPlugin, MaxSpeed},
-    path_finding::{MovingOrder, Obstacle, PathFindingPlugin, Waypoints},
+    ground_movement::{AngularSpeed, GroundMovementPlugin, MaxSpeed, MovingOrder},
+    path_finding::{Obstacle, Path, PathFindingPlugin},
     tank::{Tank, TankPlugin, TurretAngle},
 };

@@ -1,4 +1,4 @@
-use {crate::plugins::Waypoints, bevy::prelude::*, std::f32::consts::PI};
+use {crate::plugins::Path, bevy::prelude::*, std::f32::consts::PI};
 
 pub struct GroundMovementPlugin;
 
@@ -10,6 +10,13 @@ impl Plugin for GroundMovementPlugin {
         );
     }
 }
+#[derive(EntityEvent)]
+pub struct MovingOrder {
+    #[event_target]
+    pub id: Entity,
+    pub from: Vec2,
+    pub to: Vec2,
+}
 
 #[derive(Component)]
 struct CurrentWaypoint {
@@ -19,7 +26,7 @@ struct CurrentWaypoint {
 }
 
 fn init_waypoint(
-    units: Query<(Entity, &mut Waypoints, &MaxSpeed, &AngularSpeed), Without<CurrentWaypoint>>,
+    units: Query<(Entity, &mut Path, &MaxSpeed, &AngularSpeed), Without<CurrentWaypoint>>,
     mut commands: Commands,
 ) {
     for (id, mut waypoints, &max_speed, &angular_speed) in units {
@@ -29,7 +36,7 @@ fn init_waypoint(
         let first = prev.normal.is_none();
 
         let Some(curr) = waypoints.last() else {
-            commands.entity(id).remove::<Waypoints>();
+            commands.entity(id).remove::<Path>();
             continue;
         };
 

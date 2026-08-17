@@ -7,7 +7,7 @@ use {
     std::{array, iter},
 };
 
-#[derive(Resource, Deref, DerefMut)]
+#[derive(Resource, Deref, DerefMut, Default)]
 pub struct Graph(pub UnGraph<Vec2, f32>);
 
 #[derive(Resource, Deref, DerefMut)]
@@ -49,7 +49,13 @@ pub struct UpdateGraph;
 
 pub fn build_graph(_on: On<UpdateGraph>, obstacles: Query<&Obstacle>, mut commands: Commands) {
     let map = vec![[-100., -100.], [100., -100.], [100., 100.], [-100., 100.]];
-    let obstacles = obstacles.iter().map(|o| o.0.clone());
+
+    let obstacles = obstacles.iter().map(|o| {
+        o.0.clone()
+            .into_iter()
+            .map(|point| point.to_array())
+            .collect()
+    });
 
     let contour = iter::once(map).chain(obstacles).collect::<Vec<_>>();
 
