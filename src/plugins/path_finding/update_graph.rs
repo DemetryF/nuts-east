@@ -51,20 +51,28 @@ pub fn trigger_update_graph(_: On<Insert, Obstacle>, mut commands: Commands) {
     commands.trigger(UpdateGraph);
 }
 
+#[derive(Component, Default, Clone)]
+pub struct VisualLine;
+
 pub fn build_graph(
     _on: On<UpdateGraph>,
     plane: Single<&Plane>,
     obstacles: Query<&Obstacle>,
+    visual: Query<Entity, With<VisualLine>>,
     mut commands: Commands,
 ) {
+    for visual in visual {
+        commands.entity(visual).despawn();
+    }
+
     let plane_points = {
-        let size = plane.into_inner().size;
+        let half_size = plane.into_inner().size / 2.;
 
         vec![
-            [-size.x, -size.y],
-            [size.x, -size.y],
-            [size.x, size.y],
-            [-size.x, size.y],
+            [-half_size.x, -half_size.y],
+            [half_size.x, -half_size.y],
+            [half_size.x, half_size.y],
+            [-half_size.x, half_size.y],
         ]
     };
 
@@ -75,9 +83,7 @@ pub fn build_graph(
             .collect()
     });
 
-    let contour = iter::once(plane_points)
-        .chain(obstacles)
-        .collect::<Vec<_>>();
+    let contour = Iterator::chain(iter::once(plane_points), obstacles).collect::<Vec<_>>();
 
     let triangulation = contour
         .triangulate_as::<i32>()
@@ -112,6 +118,14 @@ pub fn build_graph(
             let dist = Vec2::distance(graph[a], graph[b]);
 
             graph.add_edge(a, b, dist);
+
+            let vertices = [graph[a], graph[b]].map(|v| v.extend(0.).xzy());
+
+            commands.spawn_scene(bsn! {
+                Mesh3d(asset_value(Segment3d { vertices }))
+                MeshMaterial3d<StandardMaterial>(asset_value(Color::WHITE))
+                VisualLine
+            });
         }
     }
 

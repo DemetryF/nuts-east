@@ -74,8 +74,8 @@ fn update_obstacle(
         commands.entity(id).insert(Obstacle(
             local_points
                 .into_iter()
-                .map(|v| transform.rotation() * v.extend(0.).xzy())
-                .map(|v| transform.translation() + v)
+                .map(|v| v.extend(0.).xzy())
+                .map(|v| transform.translation() + transform.rotation() * v)
                 .map(|v| v.xz())
                 .collect(),
         ));
@@ -90,7 +90,7 @@ pub struct Obstacle(pub Vec<Vec2>);
 
 impl Obstacle {
     pub fn sides(&self) -> impl Iterator<Item = [Vec2; 2]> {
-        let sides = self.0.array_windows().copied();
+        let sides = self.array_windows().copied();
 
         let last_side = [
             self.last().copied().unwrap(),
