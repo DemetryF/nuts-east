@@ -1,4 +1,5 @@
 pub mod plugins;
+mod utils;
 
 use {
     crate::plugins::{terrain::TerrainPlugin, *},
