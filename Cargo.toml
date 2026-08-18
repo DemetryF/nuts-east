@@ -11,7 +11,9 @@ opt-level = 3
 
 [dependencies]
 bevy = { version = "0.19.0", features = ["dynamic_linking"] }
+
 i_triangle = "0.46.0"
-itertools = "0.15.0"
 petgraph = "0.8.3"
+itertools = "0.15.0"
+rand = "0.10.2"
 tinyvec = "1.12.0"

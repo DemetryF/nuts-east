@@ -10,6 +10,7 @@ impl Plugin for GroundMovementPlugin {
         );
     }
 }
+
 #[derive(EntityEvent)]
 pub struct MovingOrder {
     #[event_target]
@@ -57,8 +58,6 @@ fn init_waypoint(
                 first,
             });
 
-            // let point = curr.pos;
-
             commands.spawn_scene(bsn! {
                 Mesh3d(asset_value(Segment3d {
                     vertices: [point.extend(0.).xzy(), point.extend(20.).xzy()],
@@ -80,7 +79,6 @@ fn reach_waypoint(units: Query<(Entity, &CurrentWaypoint, &Transform)>, mut comm
     for (id, waypoint, transform) in units {
         if waypoint.pos.distance(transform.translation.xz()) <= waypoint.radius {
             commands.entity(id).remove::<CurrentWaypoint>();
-            println!("reached waypoint");
         }
     }
 }

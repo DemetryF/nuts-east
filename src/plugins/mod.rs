@@ -11,5 +11,5 @@ pub use {
     ground_movement::{AngularSpeed, GroundMovementPlugin, MaxSpeed, MovingOrder},
     path_finding::{Path, PathFindingPlugin},
     tank::{Tank, TankPlugin, TurretAngle},
-    terrain::{Building, LineOfSight, Obstacle, Plane},
+    terrain::{Building, Forest, LineOfSight, Obstacle, Plane},
 };

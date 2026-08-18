@@ -63,10 +63,14 @@ fn setup_scene() -> impl SceneList {
         (@Building transform(25., 0., 15., -45.)),
         (@Building transform(39., 0., 29., -45.)),
 
-        (
-            @Tank
-            Transform::from_xyz(3., 0., -15.)
-        ),
+        (Forest::new(vec![
+            vec2(40., 60.),
+            vec2(40., 80.),
+            vec2(80., 80.),
+            vec2(80., 60.),
+        ]))
+
+        (@Tank Transform::from_xyz(3., 0., -15.)),
     ]
 }
 

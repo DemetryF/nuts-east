@@ -1,6 +1,6 @@
 use {
-    super::{Graph, Triangles},
-    crate::plugins::{LineOfSight, MovingOrder, Path, path_finding::Waypoint},
+    super::{Graph, Triangles, Waypoint},
+    crate::plugins::{LineOfSight, MovingOrder, Path},
     bevy::{
         platform::collections::{HashMap, HashSet},
         prelude::*,
@@ -18,10 +18,6 @@ pub fn find_path(
 ) {
     let &start_triangle = (triangles.iter())
         .find(|triangle| triangle.contains(event.from))
-        .unwrap();
-
-    let &end_triangle = (triangles.iter())
-        .find(|triangle| triangle.contains(event.to))
         .unwrap();
 
     let mut queue = BinaryHeap::new();
