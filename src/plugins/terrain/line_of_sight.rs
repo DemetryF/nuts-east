@@ -1,14 +1,37 @@
 use {
-    crate::plugins::Obstacle,
+    crate::plugins::{Forest, Obstacle},
     bevy::{ecs::system::SystemParam, prelude::*},
+    std::iter::chain,
 };
 
 #[derive(SystemParam)]
 pub struct LineOfSight<'w, 's> {
     obstacles: Query<'w, 's, &'static Obstacle>,
+    forests: Query<'w, 's, &'static Forest>,
 }
 
 impl LineOfSight<'_, '_> {
+    pub fn terrain(&self, segment: [Vec2; 2]) -> TerrainKind {
+        if (self.forests.iter()).any(|f| segment.iter().all(|&p| f.0.contains(p))) {
+            TerrainKind::Forest
+        } else {
+            TerrainKind::Rough
+        }
+    }
+
+    /// returns true, if segment doesn't intersect any obstacle and lies within uniform terrain
+    /// e.g it's fully inside a forest
+    pub fn terrain_segment(&self, segment: [Vec2; 2]) -> bool {
+        let polys = chain(
+            self.obstacles.iter().map(|o| &o.0),
+            self.forests.iter().map(|f| &f.0),
+        );
+
+        polys
+            .flat_map(|p| p.sides())
+            .all(|side| !Self::segments_intersect([side, segment]))
+    }
+
     pub fn segment(&self, segment: [Vec2; 2]) -> bool {
         (self.obstacles.into_iter())
             .flat_map(|obstacle| obstacle.sides())
@@ -39,4 +62,10 @@ impl LineOfSight<'_, '_> {
     pub fn cross(a: Vec2, b: Vec2, c: Vec2) -> f32 {
         (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum TerrainKind {
+    Rough,
+    Forest,
 }

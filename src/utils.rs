@@ -1,7 +1,4 @@
-use {
-    bevy::prelude::*,
-    std::iter::{self, chain},
-};
+use {bevy::prelude::*, itertools::Itertools, std::iter};
 
 #[derive(Default, Clone)]
 pub struct Polygon(pub Vec<Vec2>);
@@ -17,7 +14,7 @@ impl Polygon {
         area.abs()
     }
 
-    pub fn random_points_in(&self, count: usize) -> impl Iterator<Item = Vec2> {
+    pub fn sample_points(&self, count: usize) -> impl Iterator<Item = Vec2> {
         let (min, max) = self.bounding_box();
         let mut points = 0;
 
@@ -32,7 +29,7 @@ impl Polygon {
                     rand::random_range(min.y..max.y),
                 );
 
-                if self.contains(random_point) {
+                if self.contains_strict(random_point) {
                     points += 1;
 
                     return Some(random_point);
@@ -57,7 +54,16 @@ impl Polygon {
         (Vec2::new(min_x, min_y), Vec2::new(max_x, max_y))
     }
 
+    pub fn contains_strict(&self, point: Vec2) -> bool {
+        self.contains_internal(point, true)
+    }
+
     pub fn contains(&self, point: Vec2) -> bool {
+        self.contains_internal(point, false)
+    }
+
+    #[inline(always)]
+    fn contains_internal(&self, point: Vec2, strict: bool) -> bool {
         let intersections = self
             .sides()
             .map(|side| {
@@ -76,7 +82,11 @@ impl Polygon {
 
                 let x = side[0].x + tan * (point.y - side[0].y);
 
-                if x < point.x { 1 } else { 0 }
+                if x < point.x && strict || x <= point.x {
+                    1
+                } else {
+                    0
+                }
             })
             .sum::<usize>();
 
@@ -84,13 +94,6 @@ impl Polygon {
     }
 
     pub fn sides(&self) -> impl Iterator<Item = [Vec2; 2]> {
-        let sides = self.0.array_windows().copied();
-
-        let last_side = [
-            self.0.last().copied().unwrap(),
-            self.0.first().copied().unwrap(),
-        ];
-
-        chain(sides, iter::once(last_side))
+        self.0.iter().copied().circular_array_windows()
     }
 }

@@ -58,6 +58,8 @@ fn init_waypoint(
                 first,
             });
 
+            let point = curr.pos;
+
             commands.spawn_scene(bsn! {
                 Mesh3d(asset_value(Segment3d {
                     vertices: [point.extend(0.).xzy(), point.extend(20.).xzy()],

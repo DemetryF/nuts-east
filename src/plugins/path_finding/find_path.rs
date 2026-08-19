@@ -1,6 +1,6 @@
 use {
     super::{Graph, Triangles, Waypoint},
-    crate::plugins::{LineOfSight, MovingOrder, Path},
+    crate::plugins::{LineOfSight, MovingOrder, Path, TerrainKind},
     bevy::{
         platform::collections::{HashMap, HashSet},
         prelude::*,
@@ -29,8 +29,8 @@ pub fn find_path(
         let to_dist = Vec2::distance(pos, event.to);
         let from_dist = Vec2::distance(pos, event.from);
 
-        queue.push(QueueEl::new(idx, to_dist));
-        g_scores.insert(idx, to_dist + from_dist);
+        queue.push(QueueEl::new(idx, from_dist + to_dist));
+        g_scores.insert(idx, from_dist);
     }
 
     while let Some(QueueEl(current, _)) = queue.pop() {
@@ -39,7 +39,7 @@ pub fn find_path(
         for neighbor in graph.neighbors(current) {
             let neighbor_parent = {
                 if let Some(&current_parent) = parent.get(&current)
-                    && los.segment([graph[current_parent], graph[neighbor]])
+                    && los.terrain_segment([graph[current_parent], graph[neighbor]])
                 {
                     current_parent
                 } else {
@@ -47,7 +47,12 @@ pub fn find_path(
                 }
             };
 
-            let dist = Vec2::distance(graph[neighbor_parent], graph[neighbor]);
+            let factor = match los.terrain([graph[neighbor_parent], graph[neighbor]]) {
+                TerrainKind::Rough => 1.,
+                TerrainKind::Forest => 2.,
+            };
+
+            let dist = factor * Vec2::distance(graph[neighbor_parent], graph[neighbor]);
 
             let g_score = g_scores[&neighbor_parent] + dist;
 
@@ -62,7 +67,7 @@ pub fn find_path(
             }
         }
 
-        if los.segment([event.to, graph[current]]) {
+        if los.terrain_segment([event.to, graph[current]]) {
             let mut path = vec![Waypoint::new(event.to)];
 
             let mut prev = event.to;

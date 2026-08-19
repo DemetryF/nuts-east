@@ -5,7 +5,7 @@ use {
     bevy::prelude::*,
 };
 
-pub use line_of_sight::LineOfSight;
+pub use line_of_sight::{LineOfSight, TerrainKind};
 
 const TREES_PER_AREA: f32 = 1. / 12.;
 
@@ -120,7 +120,7 @@ fn fill_forest(event: On<Insert, Forest>, forest: Query<&Forest>, mut commands: 
     let area = forest.0.area();
     let points = (area.floor() * TREES_PER_AREA) as usize;
 
-    for point in forest.0.random_points_in(points) {
+    for point in forest.0.sample_points(points) {
         commands.spawn_scene(bsn! {
             @Tree
             Transform::from_xyz(point.x, 0., point.y)
