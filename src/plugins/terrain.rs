@@ -1,6 +1,9 @@
 mod line_of_sight;
 
-use {crate::utils::Polygon, bevy::prelude::*};
+use {
+    crate::{plugins::UpdateGraph, utils::Polygon},
+    bevy::prelude::*,
+};
 
 pub use line_of_sight::LineOfSight;
 
@@ -11,6 +14,8 @@ pub struct TerrainPlugin;
 impl Plugin for TerrainPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Update, update_obstacle)
+            .add_observer(trigger_update_graph_obstacle)
+            .add_observer(trigger_update_graph_forest)
             .add_observer(fill_forest);
     }
 }
@@ -89,9 +94,13 @@ fn update_obstacle(
 #[component(immutable)]
 pub struct Obstacle(pub Polygon);
 
+fn trigger_update_graph_obstacle(_: On<Insert, Obstacle>, mut commands: Commands) {
+    commands.trigger(UpdateGraph);
+}
+
 /// Forest
 /// Trees are automatically spawned in the area
-/// The points must be provided in CCW order
+/// The points must be provided in CW order
 #[derive(Component, Default, Clone)]
 pub struct Forest(pub Polygon);
 
@@ -99,6 +108,10 @@ impl Forest {
     pub fn new(points: Vec<Vec2>) -> Forest {
         Self(Polygon(points))
     }
+}
+
+fn trigger_update_graph_forest(_: On<Insert, Forest>, mut commands: Commands) {
+    commands.trigger(UpdateGraph);
 }
 
 fn fill_forest(event: On<Insert, Forest>, forest: Query<&Forest>, mut commands: Commands) {

@@ -1,14 +1,14 @@
 mod find_path;
-mod update_graph;
+mod graph;
 
 use {
-    self::{
-        find_path::find_path,
-        update_graph::{Graph, Triangles},
-    },
-    crate::plugins::path_finding::update_graph::{build_graph, trigger_update_graph},
+    crate::plugins::path_finding::graph::build_graph,
     bevy::prelude::*,
+    find_path::find_path,
+    graph::{Graph, Triangles},
 };
+
+pub use graph::UpdateGraph;
 
 pub struct PathFindingPlugin;
 
@@ -16,7 +16,6 @@ impl Plugin for PathFindingPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Graph>()
             .add_observer(build_graph)
-            .add_observer(trigger_update_graph)
             .add_observer(find_path);
     }
 }
