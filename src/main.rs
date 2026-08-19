@@ -63,6 +63,7 @@ fn setup_scene() -> impl SceneList {
 
         (Forest::new(vec![
             vec2(40., 60.),
+            vec2(40., 70.),
             vec2(40., 80.),
             vec2(80., 80.),
             vec2(80., 60.),

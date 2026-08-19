@@ -1,11 +1,16 @@
 use {
     crate::plugins::{Forest, Obstacle, Plane},
     bevy::prelude::*,
-    i_triangle::float::triangulatable::Triangulatable,
+    i_triangle::{
+        float::triangulator::Triangulator, i_overlay::core::overlay::IntOverlayOptions,
+        int::validation::Validation,
+    },
     itertools::{Itertools, chain},
     petgraph::graph::{NodeIndex, UnGraph},
     std::{array, iter},
 };
+
+const FOREST_POINT_SPACING: f32 = 20.;
 
 #[derive(Resource, Deref, DerefMut, Default)]
 pub struct Graph(pub UnGraph<Vec2, f32>);
@@ -81,7 +86,18 @@ pub fn build_graph(
 
     let forests = forests.iter().map(|f| {
         (f.0.clone().0.into_iter())
-            .map(|point| point.to_array())
+            .circular_array_windows::<2>()
+            .flat_map(|[start, end]| {
+                let dist = end - start;
+                let len = dist.length();
+                let dir = dist.normalize();
+
+                let count = (len / FOREST_POINT_SPACING).ceil() as usize;
+                let spacing = len / count as f32;
+
+                (0..count).map(move |i| start + dir * (spacing * i as f32))
+            })
+            .map(|v| v.to_array())
             .collect()
     });
 
@@ -91,11 +107,26 @@ pub fn build_graph(
     let mut graph = UnGraph::new_undirected();
     let mut triangles = vec![];
 
+    let mut triangulator = {
+        let validation = Validation {
+            options: IntOverlayOptions::keep_all_points(),
+            ..Default::default()
+        };
+
+        let max_points_count = 1 << 10;
+
+        let solver = Default::default();
+
+        let mut tr = Triangulator::<usize, i32>::new(max_points_count, validation, solver);
+
+        tr.earcut(true);
+        tr.delaunay(true);
+
+        tr
+    };
+
     for contour in [contour, forests_contour] {
-        let triangulation = contour
-            .triangulate_as::<i32>()
-            .into_delaunay()
-            .to_triangulation::<usize>();
+        let triangulation = triangulator.triangulate(&contour);
 
         let (triangle_idxs, _) = triangulation.indices.as_chunks::<3>();
 
