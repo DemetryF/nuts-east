@@ -1,10 +1,16 @@
 use bevy::{input::mouse::AccumulatedMouseMotion, prelude::*};
 
-const MOVEMENT_SPEED: f32 = 20.;
+const MOVEMENT_SPEED: f32 = 45.;
 const MOVE_FIELD_SIZE: f32 = 100.;
+
 const ZOOM_SPEED: f32 = 20.;
+const MIN_HEIGHT: f32 = 30.;
+const MAX_HEIGHT: f32 = 150.;
+
 const ROTATE_SPEED: f32 = 0.005;
 const ROTATE_SMOOTHNESS: f32 = 20.0;
+const MIN_ANGLE: f32 = -1.;
+const MAX_ANGLE: f32 = -0.1;
 
 pub struct CameraMovementPlugin;
 
@@ -39,6 +45,8 @@ fn walk(
         }
     };
 
+    let height_factor = 1. + transform.translation.y / 85.;
+
     let forward = {
         let pointer_up = mouse_pos.is_some_and(|pos| pos.y < MOVE_FIELD_SIZE);
         let pointer_down = mouse_pos.is_some_and(|pos| window.height() - pos.y < MOVE_FIELD_SIZE);
@@ -52,14 +60,22 @@ fn walk(
         }
     };
 
-    transform.translation +=
-        (forward_dir * forward + side_dir * side) * MOVEMENT_SPEED * time.delta_secs();
+    transform.translation += (forward_dir * forward + side_dir * side)
+        * MOVEMENT_SPEED
+        * height_factor
+        * time.delta_secs();
 }
 
 fn zoom(event: On<Pointer<Scroll>>, mut transform: Single<&mut Transform, With<Camera3d>>) {
     let forward = (transform.rotation * Vec3::Z).normalize();
 
-    transform.translation += forward * ZOOM_SPEED * -event.y;
+    let factor = ZOOM_SPEED * -event.y;
+    let factor = (forward.y * factor).clamp(
+        MIN_HEIGHT - transform.translation.y,
+        MAX_HEIGHT - transform.translation.y,
+    ) / forward.y;
+
+    transform.translation += forward * factor;
 }
 
 #[derive(Component, Default, Clone)]
@@ -84,8 +100,13 @@ fn rotate(
     if mouse_but.pressed(MouseButton::Middle) {
         let (mut transform, mut target) = query.into_inner();
 
-        target.0 = Quat::from_axis_angle(Vec3::Y, -mouse_motion.delta.x * ROTATE_SPEED) * target.0;
-        target.0 *= Quat::from_rotation_x(-mouse_motion.delta.y * ROTATE_SPEED);
+        let (x, _, _) = target.0.to_euler(EulerRot::XYZ);
+
+        let angle = -mouse_motion.delta.y * ROTATE_SPEED;
+        let angle = angle.clamp(MIN_ANGLE - x, MAX_ANGLE - x);
+
+        target.0 = Quat::from_rotation_y(-mouse_motion.delta.x * ROTATE_SPEED) * target.0;
+        target.0 *= Quat::from_rotation_x(angle);
 
         let t = 1.0 - (-ROTATE_SMOOTHNESS * time.delta_secs()).exp();
         transform.rotation = transform.rotation.slerp(target.0, t);

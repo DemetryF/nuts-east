@@ -4,6 +4,8 @@ use {crate::utils::Polygon, bevy::prelude::*};
 
 pub use line_of_sight::LineOfSight;
 
+const TREES_PER_AREA: f32 = 1. / 12.;
+
 pub struct TerrainPlugin;
 
 impl Plugin for TerrainPlugin {
@@ -13,6 +15,7 @@ impl Plugin for TerrainPlugin {
     }
 }
 
+/// Base plane of the map
 #[derive(SceneComponent, Default, Clone)]
 #[scene(PlaneSize)]
 pub struct Plane {
@@ -84,8 +87,11 @@ fn update_obstacle(
 /// The points must be provided in CW order
 #[derive(Component, Deref, DerefMut)]
 #[component(immutable)]
-pub struct Obstacle(Polygon);
+pub struct Obstacle(pub Polygon);
 
+/// Forest
+/// Trees are automatically spawned in the area
+/// The points must be provided in CCW order
 #[derive(Component, Default, Clone)]
 pub struct Forest(pub Polygon);
 
@@ -99,7 +105,7 @@ fn fill_forest(event: On<Insert, Forest>, forest: Query<&Forest>, mut commands: 
     let forest = forest.get(event.event_target()).unwrap();
 
     let area = forest.0.area();
-    let points = (area.floor() / 12.) as usize;
+    let points = (area.floor() * TREES_PER_AREA) as usize;
 
     for point in forest.0.random_points_in(points) {
         commands.spawn_scene(bsn! {

@@ -77,7 +77,7 @@ pub fn build_graph(
     };
 
     let obstacles = obstacles.iter().map(|o| {
-        o.0.clone()
+        (o.0.0.clone())
             .into_iter()
             .map(|point| point.to_array())
             .collect()

@@ -32,12 +32,9 @@ fn setup_scene() -> impl SceneList {
     bsn_list![
         (
             Camera3d
-            template_value(Transform::from_xyz(12., 12., 12.).looking_at(Vec3::ZERO, Dir3::Y))
+            template_value(Transform::from_xyz(12., 40., 12.).looking_at(Vec3::ZERO, Dir3::Y))
         ),
-        (
-            #Terrain
-            @Plane { @width: 200., @height: 200. }
-        ),
+        (@Plane { @width: 200., @height: 200. }),
         (
             #Light
             DirectionalLight {
@@ -69,7 +66,15 @@ fn setup_scene() -> impl SceneList {
             vec2(40., 80.),
             vec2(80., 80.),
             vec2(80., 60.),
-        ]))
+
+        ])),
+
+        (Forest::new(vec![
+            vec2(90., -30.),
+            vec2(90., -70.),
+            vec2(-90., -70.),
+            vec2(-90., -30.),
+        ])),
 
         (@Tank Transform::from_xyz(3., 0., -15.)),
     ]
