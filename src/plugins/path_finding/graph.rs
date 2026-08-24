@@ -13,7 +13,7 @@ use {
 const FOREST_POINT_SPACING: f32 = 20.;
 
 #[derive(Resource, Deref, DerefMut, Default)]
-pub struct Graph(pub UnGraph<Vec2, f32>);
+pub struct Graph(pub UnGraph<Vec2, ()>);
 
 #[derive(Resource, Deref, DerefMut)]
 pub struct Triangles(pub Vec<Triangle>);
@@ -150,9 +150,7 @@ pub fn build_graph(
                 .collect::<Vec<_>>();
 
             for [a, b] in sides {
-                let dist = Vec2::distance(graph[a], graph[b]);
-
-                graph.add_edge(a, b, dist);
+                graph.add_edge(a, b, ());
 
                 let vertices = [graph[a], graph[b]].map(|v| v.extend(0.).xzy());
 

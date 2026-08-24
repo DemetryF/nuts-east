@@ -97,7 +97,7 @@ pub fn find_path(
 }
 
 fn normal(prev: Vec2, curr: Vec2, next: Vec2) -> Vec2 {
-    ((curr - prev).normalize() + (curr - next).normalize()).normalize()
+    ((curr - prev).normalize() + (curr - next).normalize()).normalize_or_zero()
 }
 
 #[derive(PartialEq, Eq, Clone, Copy)]

@@ -51,6 +51,7 @@ fn init_waypoint(
             let angle = (prev.pos - point).angle_to(next - point);
 
             let radius = turn_radius * (PI / 2. - angle / 2.).tan().abs();
+            let radius = radius.max(3.);
 
             commands.entity(id).insert(CurrentWaypoint {
                 pos: point,
@@ -105,8 +106,10 @@ fn go_to_waypoint(
 
         let target_angle = target_dir.angle_to(unit_dir);
 
+        let dist = unit_dir.extend(0.).xzy() * max_driven_dist;
+
         if !waypoint.first || target_angle < PI / 16. {
-            transform.translation += unit_dir.extend(0.).xzy() * max_driven_dist;
+            transform.translation += dist;
         }
 
         let angle = target_angle.abs().min(max_turn_angle.abs()) * target_angle.signum();

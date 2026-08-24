@@ -76,7 +76,7 @@ fn setup_scene() -> impl SceneList {
             vec2(90., -70.),
         ])),
 
-        (@Tank Transform::from_xyz(3., 0., -95.)),
+        (@Tank Transform::from_xyz(90., 0., 90.)),
     ]
 }
 
@@ -95,7 +95,7 @@ fn test_pathfinding(
     let (id, transform) = tank.into_inner();
 
     let from = transform.translation.xz();
-    let to = Vec2::new(-50., -20.);
+    let to = Vec2::new(-90., -90.);
 
     commands.trigger(MovingOrder { id, from, to })
 }
