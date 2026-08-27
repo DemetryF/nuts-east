@@ -8,7 +8,7 @@ pub mod terrain;
 pub use {
     camera_movement::{CameraMovementPlugin, LookTarget},
     fighter::{Fighter, FighterMissiles, FighterPlugin},
-    ground_movement::{AngularSpeed, GroundMovementPlugin, MaxSpeed, MovingOrder},
+    ground_movement::{AbsMaxSpeed, AngularSpeed, GroundMovementPlugin, MovingOrder},
     path_finding::{Path, PathFindingPlugin, UpdateGraph},
     tank::{Tank, TankPlugin, TurretAngle},
     terrain::{Building, Forest, LineOfSight, Obstacle, Plane, TerrainKind},

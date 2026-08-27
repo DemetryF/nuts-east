@@ -47,7 +47,7 @@ pub fn find_path(
                 }
             };
 
-            let factor = match los.terrain([graph[neighbor_parent], graph[neighbor]]) {
+            let factor = match los.segment_terrain([graph[neighbor_parent], graph[neighbor]]) {
                 TerrainKind::Rough => 1.,
                 TerrainKind::Forest => 2.,
             };

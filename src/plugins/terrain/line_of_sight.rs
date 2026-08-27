@@ -11,8 +11,16 @@ pub struct LineOfSight<'w, 's> {
 }
 
 impl LineOfSight<'_, '_> {
-    pub fn terrain(&self, segment: [Vec2; 2]) -> TerrainKind {
+    pub fn segment_terrain(&self, segment: [Vec2; 2]) -> TerrainKind {
         if (self.forests.iter()).any(|f| segment.iter().all(|&p| f.0.contains(p))) {
+            TerrainKind::Forest
+        } else {
+            TerrainKind::Rough
+        }
+    }
+
+    pub fn terrain_at(&self, pos: Vec2) -> TerrainKind {
+        if self.forests.iter().any(|f| f.0.contains(pos)) {
             TerrainKind::Forest
         } else {
             TerrainKind::Rough

@@ -1,4 +1,9 @@
-use {crate::plugins::Path, bevy::prelude::*, std::f32::consts::PI};
+use {
+    super::TerrainKind,
+    crate::plugins::{LineOfSight, Path},
+    bevy::prelude::*,
+    std::f32::consts::PI,
+};
 
 pub struct GroundMovementPlugin;
 
@@ -6,7 +11,10 @@ impl Plugin for GroundMovementPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             Update,
-            (reach_waypoint, init_waypoint, go_to_waypoint).chain(),
+            (
+                (reach_waypoint, init_waypoint, go_to_waypoint).chain(),
+                update_current_max_speed,
+            ),
         );
     }
 }
@@ -27,7 +35,7 @@ struct CurrentWaypoint {
 }
 
 fn init_waypoint(
-    units: Query<(Entity, &mut Path, &MaxSpeed, &AngularSpeed), Without<CurrentWaypoint>>,
+    units: Query<(Entity, &mut Path, &CurrMaxSpeed, &AngularSpeed), Without<CurrentWaypoint>>,
     mut commands: Commands,
 ) {
     for (id, mut waypoints, &max_speed, &angular_speed) in units {
@@ -86,15 +94,42 @@ fn reach_waypoint(units: Query<(Entity, &CurrentWaypoint, &Transform)>, mut comm
     }
 }
 
+/// Absolute max speed of unit that can be reached in the best conditions
+#[derive(Component, Clone, Copy, Deref)]
+pub struct AbsMaxSpeed(pub f32);
+
+/// Current max speed that can be reached in current conditions
 #[derive(Component, Clone, Copy)]
-pub struct MaxSpeed(pub f32);
+pub struct CurrMaxSpeed(pub f32);
+
+fn update_current_max_speed(
+    query: Query<(Entity, &AbsMaxSpeed, &Transform)>,
+    los: LineOfSight,
+    mut commands: Commands,
+) {
+    for (id, abs, transform) in query {
+        let speed = {
+            match los.terrain_at(transform.translation.xz()) {
+                TerrainKind::Rough => abs.0,
+                TerrainKind::Forest => abs.0 * 0.5,
+            }
+        };
+
+        commands.entity(id).insert(CurrMaxSpeed(speed));
+    }
+}
 
 /// max turning speed, radians per second
 #[derive(Component, Clone, Copy)]
 pub struct AngularSpeed(pub f32);
 
 fn go_to_waypoint(
-    units: Query<(&CurrentWaypoint, &mut Transform, &MaxSpeed, &AngularSpeed)>,
+    units: Query<(
+        &CurrentWaypoint,
+        &mut Transform,
+        &CurrMaxSpeed,
+        &AngularSpeed,
+    )>,
     time: Res<Time>,
 ) {
     for (waypoint, mut transform, max_speed, max_ang_speed) in units {
